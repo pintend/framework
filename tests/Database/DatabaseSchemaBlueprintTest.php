@@ -65,6 +65,24 @@ class DatabaseSchemaBlueprintTest extends TestCase
         $this->assertSame('prefix_geo_coordinates_spatialindex', $commands[0]->index);
     }
 
+    public function testIndexDefaultNamesDoesNotExceedLimit()
+    {
+        $blueprint = $this->getBlueprint(table: 'users');
+        $blueprint->unique([str_repeat('a', 60), 'bar']);
+
+        $index = 'users_'.str_repeat('a', 60).'_bar_unique';
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage("The index name [{$index}] exceeds the maximum allowed length of 62");
+        
+        $blueprint->getCommands();
+
+        $blueprint = $this->getBlueprint(table: 'users');
+        $blueprint->unique([str_repeat('a', 60), 'bar'], 'users_a_bar_unqiue');
+        $commands = $blueprint->getCommands();
+        $this->assertSame('users_a_bar_unqiue', $commands[0]->index);
+    }
+
     public function testDropIndexDefaultNames()
     {
         $blueprint = $this->getBlueprint(table: 'users');

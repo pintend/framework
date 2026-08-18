@@ -1824,6 +1824,12 @@ class Blueprint
 
         $index = strtolower($table.'_'.implode('_', $columns).'_'.$type);
 
+        if (strlen($index) > $this->connection->getMaxIndexNameLength()) {
+            throw new RuntimeException(
+                "The index name [{$index}] exceeds the maximum allowed length of {$this->connection->getMaxIndexNameLength()}."
+            );
+        }
+
         return str_replace(['-', '.'], '_', $index);
     }
 

@@ -1505,6 +1505,16 @@ class Connection implements ConnectionInterface
     }
 
     /**
+     * Get the maximum length for index names in bytes.
+     *
+     * @return int
+     */
+    public function getMaxIndexNameLength(): int
+    {
+        return 62;
+    }
+
+    /**
      * Get the basic connection information as an array for debugging.
      *
      * @return array
